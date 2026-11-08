@@ -3,6 +3,7 @@ package com.team5.onlineshopping.inventory.service;
 import com.team5.onlineshopping.inventory.dto.StockAvailabilityResponse;
 import com.team5.onlineshopping.inventory.dto.StockReservationRequest;
 import com.team5.onlineshopping.inventory.dto.StockReservationResult;
+import com.team5.onlineshopping.inventory.dto.StockRestorationRequest;
 
 /**
  * Shared interface for Inventory management and stock reservation contract.
@@ -14,6 +15,7 @@ import com.team5.onlineshopping.inventory.dto.StockReservationResult;
  *   - On reservation: available decreases, reserved increases.
  *   - On payment commit: reserved decreases, stock decrement committed.
  *   - On expiry/release: reserved decreases, available increases.
+ *   - On committed stock restoration: available increases.
  */
 public interface InventoryService {
 
@@ -47,6 +49,16 @@ public interface InventoryService {
      * @param checkoutReference unique checkout reference
      */
     void releaseReservation(String checkoutReference);
+
+    /**
+     * Restores previously committed stock to the available pool when an OrderItem
+     * is rejected by a seller or cancelled after payment capture and reservation commitment.
+     * <p>
+     * Distinct from {@link #releaseReservation(String)}, which operates on uncommitted active checkout reservations.
+     *
+     * @param request the stock restoration request containing product, quantity, order-item reference, reason, and idempotency key
+     */
+    void restoreCommittedStock(StockRestorationRequest request);
 
     /**
      * Background/scheduled task to expire stale reservations exceeding TTL.
