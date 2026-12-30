@@ -26,6 +26,8 @@ public interface StockReservationRepository extends JpaRepository<StockReservati
 
     List<StockReservation> findByCustomerId(Long customerId);
 
+    Optional<StockReservation> findTopByCustomerIdOrderByCreatedAtDesc(Long customerId);
+
     List<StockReservation> findByStatusAndExpiresAtBefore(ReservationStatus status, Instant now);
 
     @Query("SELECT r.id FROM StockReservation r WHERE r.status = :status AND r.expiresAt < :now")
